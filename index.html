@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喵喵勇士：魔法披薩店</title>
+<meta name="claude:search" content="喵喵勇士是一款貓咪勇士對抗鼠鼠軍團的橫向推進戰鬥遊戲。玩家召喚不同貓咪勇士，從左邊基地推進攻打右邊鼠鼠城堡，並用魔法披薩支援戰鬥。披薩店負責製作補給，另有冒險地圖、召喚與勇士成長。類似貓咪大戰爭風格的可愛塔防。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#fff6e5;--ink:#3a2418;--card:#fff;--red:#d8372b;--green:#3f8f4a;--gold:#f2b632;--line:#eadbc0}
+@media (prefers-color-scheme:dark){:root{--bg:#241a16;--ink:#fbeedd;--card:#34261f;--line:#4d3a2f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Zen Maru Gothic","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;background:var(--red);color:#fff}
+header h1{font-size:1.05rem;margin:0}
+.coin{background:#fff;color:#3a2418;padding:2px 10px;border-radius:99px;font-weight:900;margin-right:6px;white-space:nowrap;font-size:.85rem}
+button{font:inherit;border:2px solid #3a2418;border-radius:10px;padding:6px 12px;background:var(--gold);color:#3a2418;font-weight:700;cursor:pointer}
+button:disabled{background:transparent;border:2px dashed #999;color:#999;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.ghost{background:transparent;border-color:currentColor;color:inherit}
+button.big{font-size:1.2rem;padding:10px 20px;background:var(--red);color:#fff;width:100%}
+main{max-width:800px;margin:auto;padding:10px}
+.tabs{display:flex;gap:6px;margin-bottom:4px}
+.tabs button{flex:1;padding:6px 2px;background:var(--card);color:var(--ink);border-color:var(--line);font-size:.9rem}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:8px}
+h3{margin:10px 0 6px;font-size:1.05rem}
+.hint{font-size:.88rem;background:#fff3c4;color:#3a2418;border-radius:10px;padding:6px 10px;margin:4px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+small{opacity:.8}
+.meter{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:3px}
+.meter i{display:block;height:100%;width:0;background:var(--green)}
+.pad{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+/* 首頁橫向戰場預覽 */
+.ban{position:relative;height:210px;border-radius:14px;border:3px solid var(--ink);overflow:hidden;background:linear-gradient(#a9e5ff,#e9ffd0 58%,#5aa84a 58%);color:#3a2418}
+.bt{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:1.5rem;font-weight:900;text-shadow:0 2px #fff}
+.bs{position:absolute;top:44px;left:0;right:0;text-align:center;font-size:.85rem;font-weight:700}
+.bb{position:absolute;bottom:20px;font-size:3.2rem;text-align:center;line-height:1}.bb small{display:block;font-size:.7rem;font-weight:700}.bb.l{left:2%}.bb.r{right:2%}
+.w{position:absolute;bottom:26px;font-size:1.8rem}
+.w.c1{animation:wc 5s linear infinite}.w.c2{animation:wc 5s linear infinite -2.5s}.w.r1{animation:wr 5s linear infinite}.w.r2{animation:wr 5s linear infinite -2.5s}
+@keyframes wc{from{left:16%}to{left:46%}}@keyframes wr{from{right:16%}to{right:46%}}
+.vs{position:absolute;left:50%;bottom:50px;translate:-50% 0;font-size:2rem;animation:pp .8s infinite}
+/* 戰場 */
+.fld{position:relative;height:230px;border-radius:14px;border:3px solid var(--ink);overflow:hidden;color:#3a2418;touch-action:manipulation}
+.base{position:absolute;bottom:14px;font-size:3rem;line-height:1}.base.l{left:1%}.base.r{right:1%}
+.bs{position:relative;display:inline-block}.cw{position:absolute;left:50%;top:-.5em;translate:-50% 0;font-size:.75em;line-height:1}
+.un{position:absolute;translate:-50% 0;text-align:center;font-size:1.6rem;line-height:1;white-space:nowrap}
+.hp{display:block;width:28px;height:4px;background:#0006;margin:0 auto 1px;border-radius:2px;overflow:hidden}.hp i{display:block;height:100%;width:100%;background:#4c4}.hp.r i{background:#d33}
+.ev{position:absolute;bottom:40px;translate:-50% 0;font-size:2.2rem;cursor:pointer;background:none;border:0;padding:0;animation:pp 1s infinite}
+.mg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:2rem;font-weight:900;background:#fff6;pointer-events:none;animation:mgf 1.3s forwards}
+@keyframes mgf{0%{opacity:0;scale:.4}25%{opacity:1;scale:1.2}100%{opacity:0;scale:1.5}}
+.hud2{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:.8rem;margin-bottom:4px;text-align:center}
+.cards{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.card{min-width:70px;line-height:1.15;font-size:1.5rem;padding:4px 6px}.card small{display:block;font-size:.68rem}
+.pz{font-size:1.4rem;line-height:1.1;padding:4px 8px;background:var(--card);color:var(--ink);border-color:var(--line)}.pz small{display:block;font-size:.62rem}
+/* 店內 */
+#floor{position:relative;height:310px;border-radius:14px;border:3px solid var(--ink);background:repeating-conic-gradient(#e9c79a 0 25%,#f6dfba 0 50%) 0 0/48px 48px;overflow:hidden;touch-action:none;user-select:none;color:#3a2418}
+.counter{position:absolute;inset:0 0 auto 0;height:26%;background:#8a5a3b;border-bottom:6px solid #5e3a22;color:#f6dfba;font-size:.72rem;padding:2px 8px}
+.cu{position:absolute;top:2%;width:22%;text-align:center;font-size:2rem;line-height:1.1}
+.bub{display:block;font-size:.7rem;background:#fff;border:2px solid #3a2418;border-radius:10px;margin:0 auto 2px;width:max-content;max-width:100%;font-weight:700}
+.st{position:absolute;translate:-50% -50%;text-align:center;line-height:1.1;cursor:pointer}
+.st b{display:block;font-size:1.6rem}.st small{font-size:.6rem;font-weight:700;background:#fffa;border-radius:6px;padding:0 3px;display:block;white-space:nowrap}
+.keep{position:absolute;font-size:2.2rem;translate:-50% -50%;left:50%;top:60%;pointer-events:none}
+.cr{position:absolute;left:50%;top:-14px;translate:-50% 0;font-size:1rem;background:#fff;border-radius:8px;padding:0 4px;white-space:nowrap}
+#nb .row{cursor:pointer}
+#mk{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:20;padding:12px}
+.box{background:var(--card);border-radius:18px;padding:16px;text-align:center;width:min(420px,100%);max-height:94vh;overflow:auto}
+.opt{display:inline-block;width:30%;min-width:92px;margin:2px;padding:6px 2px;background:var(--card);color:var(--ink);border-color:var(--line);font-size:1.5rem;line-height:1.2}
+.opt small{display:block;font-size:.68rem}.opt.on{background:var(--gold);color:#3a2418;border-color:#3a2418}
+.track{position:relative;height:34px;border-radius:10px;border:3px solid #3a2418;margin:12px 0}
+#mkr{position:absolute;top:-8px;bottom:-8px;width:6px;background:#fff;border:2px solid #3a2418;border-radius:4px;left:0}
+.fl{font-size:1.4rem;margin:10px 0}.z{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:8px;margin:2px;color:#3a2418;font-weight:700}
+.oven{font-size:4rem;animation:pp .5s infinite}@keyframes pp{50%{transform:scale(1.2)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.chip{background:var(--card);color:var(--ink);border:3px solid var(--line);line-height:1.2;font-size:1.4rem;padding:6px 4px;border-radius:10px;text-align:center}
+.chip small{display:block;font-size:.68rem}.chip.on{background:#ffe9a8;color:#3a2418}
+.rSR{border-color:#4a90d9}.rSSR{border-color:#e8a21a;box-shadow:0 0 8px #f2b632}
+.lockc{opacity:.5;border-style:dashed}
+.det{border:2px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+#fg{animation:pp 1s infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>🐾 喵喵勇士：魔法披薩店</h1><div><span class="coin">🪙 小店金 <span id="coins">0</span></span><span class="coin">🔧 升級金 <span id="up">0</span></span><button id="sv" class="ghost">💾</button> <button id="help" class="ghost">❓</button></div></header>
+<main><div class="tabs" id="tabs"></div><small id="lk"></small><div class="panel" id="panel"></div></main>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const TY={t:{n:'鮪魚披薩',s:'鮪魚',e:'🐟',f:'增加魔力'},c:{n:'起司披薩',s:'起司',e:'🧀',f:'全隊減傷'},m:{n:'野菇披薩',s:'野菇',e:'🍄',f:'魔力恢復加快'},s:{n:'辣椒披薩',s:'辣椒',e:'🌶️',f:'全隊攻擊提高'},p:{n:'鳳梨披薩',s:'鳳梨',e:'🍍',f:'召喚冷卻歸零'},f:{n:'海鮮披薩',s:'海鮮',e:'🦐',f:'治療全隊'}};
+const TK=Object.keys(TY),DR={n:'飲料',s:'飲料',e:'🥤'},I=k=>k==='d'?DR:TY[k];
+const QL={1:{n:'半熟',m:.6,i:'🟡'},2:{n:'快烤焦',m:.9,i:'🟠'},3:{n:'完美',m:1.5,i:'🟢'}};
+const ARC={knight:{f:'😺',r:'近戰・坦',hp:160,atk:14,spd:5,rng:3,ac:1,cost:50,cc:3,d:'站在最前排保護隊友'},archer:{f:'😸',r:'遠程',hp:70,atk:12,spd:5,rng:16,ac:1,cost:70,cc:4,d:'在後方射擊敵人'},mage:{f:'😼',r:'範圍魔法',hp:80,atk:18,spd:4,rng:12,ac:1.4,cost:100,cc:7,d:'魔法會炸到附近一群敵人',splash:1},ninja:{f:'😾',r:'高速突擊',hp:90,atk:16,spd:9,rng:3,ac:.6,cost:80,cc:5,d:'衝得快、出手快'},healer:{f:'😻',r:'恢復支援',hp:90,atk:0,spd:4,rng:14,ac:1.5,cost:90,cc:8,d:'治療附近受傷的貓咪',heal:1}};
+const AK=Object.keys(ARC),MULT={N:1,SR:1.3,SSR:1.7};
+const PS={knight:['勇敢又愛逞強','最會保護夥伴'],archer:['眼神超準、很安靜','最愛數星星'],mage:['愛研究魔法書','常把魔法弄得亂七八糟'],ninja:['動作敏捷、個性活潑','最討厭排隊'],healer:['喜歡幫助其他貓咪','隨身帶著暖暖的披薩']};
+const mk=(id,k,n,a,r,src,fx,story)=>({id,k,n,sp:ARC[k].f+a,rar:r,src,fx,story});
+const CH=[mk('b0','knight','騎士貓','🗡️','N','初始','','從小夢想當勇士的貓咪，劍術還在練習，但一定會保護大家。'),mk('b1','archer','弓箭貓','🏹','N','初始','','安靜又專注，百發百中，最怕被老鼠偷吃零食。'),mk('b2','mage','魔法貓','🪄','N','通關 ①','','在魔法森林長大，咒語偶爾會念錯，卻意外很有效。'),mk('b3','healer','廚師貓','🍳','N','通關 ②','','非常珍惜食物，用熱騰騰的披薩香氣治療夥伴。'),mk('b4','ninja','忍者貓','🥷','SR','通關 ③','','在糧倉屋頂巡邏的守護者，來去無聲。'),mk('b5','knight','獲救貓','🎀','SR','任務','','被鼠兵困在月光溪谷，獲救後決定加入軍團報恩。')];
+'麵包🥖,番茄🍅,蘑菇🍄,玉米🌽,洋蔥🧅,培根🥓,青椒🫑,薄荷🌿,章魚燒🐙,咖哩🍛,壽司🍣,拉麵🍜,漢堡🍔,薯條🍟,布丁🍮'.split(',').forEach((s,i)=>{const m=s.match(/^([\u4e00-\u9fff]+)(.+)$/),k=AK[i%5];CH.push(mk('g'+i,k,m[1]+'貓',m[2],i<8?'N':'SR','召喚','',m[1]+'貓'+PS[k][i%2]+'，一心想奪回魔法食材。'))});
+[['火焰騎士貓','🔥','knight','fire','喜歡冒險，勇敢又熱血，揮劍時會帶起火焰（攻擊 +30%）。'],['冰雪魔法貓','❄️','mage','ice','喜歡研究魔法，攻擊會讓敵人變慢。'],['閃電忍者貓','⚡','ninja','thunder','動作敏捷、個性活潑，移動與出手都更快。'],['神聖牧師貓','✨','healer','holy','喜歡幫助其他貓咪，治療效果特別好（+60%）。'],['皇家廚師貓','👑','knight','chef','非常珍惜食物，出場時會送上披薩，立刻補充魔力。']].forEach((x,i)=>CH.push(mk('g'+(15+i),x[2],x[0],x[1],'SSR','召喚',x[3],x[4])));
+const EN={m:{n:'普通鼠兵',sp:'🐭',hp:60,atk:8,spd:4,rng:3,ac:1,d:'最基本的敵人，先熟悉戰鬥。'},t:{n:'疾風鼠兵',sp:'🐀',hp:40,atk:6,spd:9,rng:3,ac:.8,d:'移動速度超快，很快就會衝到面前！'},h:{n:'鐵甲鼠兵',sp:'🐁🛡️',hp:170,atk:10,spd:2.4,rng:3,ac:1.2,armor:.5,d:'防禦很高，受到的傷害減半。用魔法、辣椒披薩破解。'},w:{n:'魔法鼠兵',sp:'🐭🔮',hp:70,atk:7,spd:3.5,rng:16,ac:1.4,slowHit:1,d:'遠距離魔法會讓貓咪勇士變慢。'},k:{n:'鼠王',sp:'🐀👑',hp:450,atk:14,spd:2.4,rng:4,ac:1.2,boss:1,d:'每區的頭目，會不斷呼叫鼠兵增援！'}};
+const ES=k=>k==='k'?'<span class="bs"><span class="cw">👑</span>🐀</span>':EN[k].sp;
+const AR=[
+{n:'① 魔法森林',bg:'linear-gradient(#a9e5ff,#e9ffd0 58%,#5aa84a 58%)',pool:'m',gap:4.5,bh:500,r:60,boss:'森林小鼠長',task:'擊退第一批鼠兵',rw:'b2'},
+{n:'② 蘑菇小徑',bg:'linear-gradient(#cfe8ff,#ffe3f1 58%,#8c6aa8 58%)',pool:'mt',gap:4,bh:700,r:90,boss:'蘑菇鼠首領',task:'找到被偷走的食材箱（額外任務：點戰場上的 📦）',bonus:'chest',rw:'b3'},
+{n:'③ 鼠鼠糧倉',bg:'linear-gradient(#ffe7b0,#f5d08a 58%,#a9793f 58%)',pool:'mth',gap:3.8,bh:900,r:130,boss:'糧倉守衛鼠',task:'打敗守護糧倉的鼠兵',rw:'b4'},
+{n:'④ 月光溪谷',bg:'linear-gradient(#1c2a55,#5b79b8 58%,#7fb3d9 58%)',pool:'mtwh',gap:3.4,bh:1200,r:180,boss:'冰霜鼠法師',task:'解救被困住的貓咪（額外任務：讓勇士走到 🔒 旁）',bonus:'cage',bonusRw:'b5'},
+{n:'⑤ 鼠王城堡',bg:'linear-gradient(#8e8fa8,#b9b3c9 58%,#5b5668 58%)',pool:'mthw',gap:3.2,bh:1600,r:260,boss:'守城鼠王',task:'打敗守城鼠王'},
+{n:'⑥ 黑暗鼠王殿',bg:'linear-gradient(#2a1b3d,#5a2d5e 58%,#1c1224 58%)',pool:'mtwhh',gap:2.8,bh:2200,r:400,boss:'黑暗鼠王',task:'挑戰最後的鼠王軍團'}];
+const KEY='meowhero-v1';
+const fresh=()=>({coins:60,up:0,shelf:{t:[],c:[],m:[],s:[],p:[],f:[]},sup:[{t:'t',q:3,m:1.5},{t:'s',q:3,m:1.5}],cats:{b0:1,b1:1},frag:{},sq:['b0','b1'],view:'b0',oven:0,dm:0,shop:0,clear:0,pity:0,intro:0,tut:0,seen:{}});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const hud=()=>{$('coins').textContent=S.coins;$('up').textContent=S.up};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2300)}
+const C=id=>CH.find(c=>c.id===id),hs=c=>{const A=ARC[c.k],f=MULT[c.rar]*(1+.12*(S.cats[c.id]-1));return {hp:Math.round(A.hp*f),atk:Math.round(A.atk*f)}};
+const deco=id=>['','✨','🌟','👑'][Math.min(3,Math.floor(S.cats[id]/10))];
+let view='home',pi=0,B=null,carry=null,cust=[],cid=0,kx=50,ky=72,tg=null,keys={},nextC=0,lastNb='',lastG=[],touch=null;
+const TABS={home:'🗺️ 冒險',shop:'🍕 披薩店',heroes:'🐾 勇士',summon:'🎁 召喚'},LOCK={heroes:1,summon:2};
+function nav(){const home=['home','prep','battle'].includes(view);let l=[];
+$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>{const lk=LOCK[k]&&S.clear<LOCK[k];if(lk)l.push(v.slice(3)+'：通關第 '+LOCK[k]+' 區解鎖');return `<button data-t="${k}" class="${(k==='home'?home:view===k)?'on':''}" ${lk?'disabled':''}>${lk?'🔒 ':''}${v}</button>`}).join('');
+$('lk').textContent=l.join('　');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
+function go(v){tg=null;keys={};['fg','fh'].forEach(k=>{const o=$(k);if(o)o.remove()});if(v==='home'&&B&&!B.over)v='battle';view=v;render()}
+function render(){nav();({home:homeP,prep:prepP,battle:battleP,shop:storeP,heroes:heroP,summon:gachaP})[view]()}
+const ov=()=>{const o=document.createElement('div');o.id='mk';document.body.append(o);return o};
+/* ===== 故事與說明 ===== */
+const PG=[
+['📖 魔法披薩店被偷襲了','貓咪小鎮的魔法披薩店，用神奇食材做出最好吃的披薩。直到有一天……<div class="fl">🍕✨ ➜ 🐭🐀🐁 ➜ 😱</div>'],
+['🐭 鼠鼠軍團來了！','鼠鼠軍團偷走了魔法食材，還佔領了森林、糧倉和城堡！<div class="fl">🏰🐭 ➜ 📦 ➜ 🌲</div>'],
+['⚔️ 貓咪勇士集合！','你是貓咪勇士的指揮官。帶領勇士從左邊的基地出發，一路向右攻打鼠鼠城堡，奪回魔法食材！<div class="fl">🏠😺🗡️ ➜ ⚔️ ➜ 🏰🐭</div>'],
+['怎麼打？','點下方勇士卡片花 💧魔力召喚。勇士會自動向右前進、攻擊敵人。摧毀鼠鼠城堡就贏；貓咪基地被打爆就輸。每個勇士專長不同，要依敵人選擇！'],
+['魔法披薩','在 🍕 披薩店做的披薩，可以帶進戰場施展「魔法披薩」：🐟加魔力 🧀全隊減傷 🍄魔力回復加快 🌶️全隊攻擊提高 🍍召喚冷卻歸零 🦐治療全隊。烤得越完美效果越強！'],
+['披薩店與其他','披薩店：烤披薩（看火候條，綠色最好）、調飲料、送餐賺小店金。披薩店一開始就能用；通關後會解鎖勇士和召喚。🔧升級金用來訓練勇士，50 小店金可換 100 升級金。']];
+function help(i){let o=$('mk');if(!o)o=ov();const p=PG[i],last=i===PG.length-1;
+o.innerHTML=`<div class="box"><small>${i+1} / ${PG.length}</small><h3>${p[0]}</h3><div>${p[1]}</div><div class="pad" style="justify-content:center"><button id="pv" ${i?'':'disabled'}>◀ 上一頁</button><button id="nx">${last?'出發！':'下一頁 ▶'}</button></div><button id="sk2" class="ghost">略過</button></div>`;
+const end=()=>{o.remove();S.intro=1;save();render()};
+$('pv').onclick=()=>help(i-1);$('nx').onclick=()=>last?end():help(i+1);$('sk2').onclick=end}
+$('help').onclick=()=>help(0);$('sv').onclick=()=>{save();toast('💾 已儲存（也會自動儲存）')};
+/* ===== 首頁／冒險地圖 ===== */
+function homeP(){const nx=Math.min(S.clear,AR.length-1);
+$('panel').innerHTML=`<div class="ban"><div class="bt">貓咪勇士 VS 鼠鼠軍團</div><div class="bs">集結你的貓咪勇士，奪回被偷走的魔法食材！</div><span class="bb l">🏠<small>貓咪基地</small></span><span class="bb r">🏰<small>鼠鼠城堡</small></span><span class="w c1">😺🗡️</span><span class="w c2">😸🏹</span><span class="w r1">🐭</span><span class="w r2">🐀</span><span class="vs">⚔️</span></div>
+<div class="pad"><button class="big" id="gob">⚔️ ${S.clear?'繼續冒險':'開始冒險'}：${AR[nx].n}</button></div><h3>🗺️ 冒險地圖（${Math.min(S.clear,AR.length)}/${AR.length}）</h3>`+
+AR.map((a,i)=>`<div class="row"><span>${i<S.clear?'✅ ':i>S.clear?'🔒 ':'👉 '}${a.n}<br><small>🎯 ${a.task}</small></span><button data-a="${i}" ${i>S.clear?'disabled':''}>${i>S.clear?'未解鎖':'出征'}</button></div>`).join('');
+$('gob').onclick=()=>{pi=nx;go('prep')};$('panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{pi=+b.dataset.a;go('prep')})}
+function prepP(){const A=AR[pi],P=$('panel');
+P.innerHTML=`<h3>${A.n}</h3><div class="hint">🎯 任務：${A.task}</div><div>敵人：${(A.pool.replace(/(.)\1+/g,'$1')).split('').map(k=>ES(k)+EN[k].n).join('、')}、${ES('k')}${A.boss}（頭目）</div>
+<h3>① 勇士隊伍（${S.sq.length}/5）</h3><div class="grid">`+CH.filter(c=>S.cats[c.id]).map(c=>`<button class="chip r${c.rar} ${S.sq.includes(c.id)?'on':''}" data-q="${c.id}">${c.sp+deco(c.id)}<small>${c.n}</small><small>${ARC[c.k].r}・${ARC[c.k].cost}💧</small></button>`).join('')+
+`</div><h3>② 魔法披薩補給（${S.sup.length}/6）：${S.sup.map(p=>TY[p.t].e+QL[p.q].i).join(' ')||'空的'}</h3><div class="grid">`+TK.map(k=>`<button class="chip" data-l="${k}" ${(!S.shelf[k].length||S.sup.length>=6)?'disabled':''}>${TY[k].e}<small>${TY[k].f}</small><small>盤子 ×${S.shelf[k].length}</small></button>`).join('')+
+`</div><div class="pad"><button class="ghost" id="rt" ${S.sup.length?'':'disabled'}>↩ 補給退回盤子</button><button class="ghost" id="ps">🍕 去披薩店做魔法披薩</button></div><div class="pad"><button class="big" id="go" ${S.sq.length?'':'disabled'}>⚔️ 出戰！</button><button class="ghost" id="bk">返回地圖</button></div>`;
+P.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const id=b.dataset.q,i=S.sq.indexOf(id);if(i>=0)S.sq.splice(i,1);else if(S.sq.length<5)S.sq.push(id);else toast('最多帶 5 隻');save();prepP()});
+P.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.sup.push(S.shelf[b.dataset.l].shift());save();prepP()});
+$('rt').onclick=()=>{S.sup.forEach(p=>{S.shelf[p.t].push(p);S.shelf[p.t].sort((x,y)=>y.m-x.m)});S.sup=[];save();prepP()};
+$('bk').onclick=()=>go('home');$('ps').onclick=()=>go('shop');$('go').onclick=intro}
+function intro(){const A=AR[pi],nw=[...new Set(A.pool.split(''))].filter(k=>!S.seen[k]);const bk='k'+pi,nb=!S.seen[bk];
+if(!nw.length&&!nb)return startB();
+const o=ov();o.innerHTML=`<div class="box"><h3>⚠️ 新敵人情報</h3>`+nw.map(k=>`<div class="det"><div style="font-size:2rem">${ES(k)}</div><b>${EN[k].n}</b><br><small>${EN[k].d}</small></div>`).join('')+(nb?`<div class="det"><div style="font-size:2rem;padding-top:.5em">${ES('k')}</div><b>${A.boss}（頭目）</b><br><small>${EN.k.d}　血量過半時登場！</small></div>`:'')+`<button id="ok">我知道了，開戰！</button></div>`;
+$('ok').onclick=()=>{nw.forEach(k=>S.seen[k]=1);S.seen[bk]=1;save();o.remove();startB()}}
+/* ===== 橫向戰場 ===== */
+function startB(){const A=AR[pi],dk=S.sq.map(C);if(!S.sup.length&&!S.clear)S.sup.push({t:'t',q:3,m:1.5},{t:'s',q:3,m:1.5});
+B={i:pi,A,dk,u:[],mana:50,mx:200+20*S.shop,cd:{},t:0,spT:2,cb:{hp:600+120*S.shop,mhp:600+120*S.shop},rb:{hp:A.bh,mhp:A.bh},f:{dr:0,drT:0,mx:1,mxT:0,ax:1,axT:0},pcd:0,boss:0,bonus:0,rv:0,over:0,pause:0,ev:{}};
+view='battle';render()}
+function battleP(){const A=B.A;
+$('panel').innerHTML=`<div class="hud2"><div>🏠 貓咪基地<div class="meter"><i id="cbh"></i></div></div><b>${A.n}</b><div>🏰 鼠鼠城堡<div class="meter"><i id="rbh" style="background:var(--red)"></i></div></div></div>
+<div class="fld" id="fld" style="background:${A.bg}"><span class="base l">🏠</span><span class="base r" id="rbase">🏰</span></div>
+<div class="bar-mana"><small>💧 魔力 <b id="mv">0</b>/${B.mx}</small><div class="meter"><i id="mb" style="background:#4a90d9"></i></div></div>
+<div class="cards" id="cards">`+B.dk.map((c,j)=>`<button class="card" id="cd${j}" data-d="${j}">${c.sp+deco(c.id)}<small id="ct${j}"></small></button>`).join('')+`</div>
+<div class="cards" id="sup"></div><small>🎯 ${A.task}</small><div class="pad" id="pad"></div>`;
+B.u.forEach(u=>{u.el=null});B.u.forEach(u=>{u.el=unitEl(u)});
+$('cards').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>deploy(+b.dataset.d));
+Object.keys(B.ev).forEach(k=>mkEv(k));supB();padB();if(B.over)endB();else if(!S.tut&&!$('fg'))tutShow(Math.max(tu,0))}
+function padB(){$('pad').innerHTML='<button class="ghost" id="fl">🏃 撤退</button>';$('fl').onclick=()=>{B=null;go('home')}}
+function supB(){const s=$('sup');s.innerHTML=S.sup.length?S.sup.map((p,i)=>`<button class="pz" data-p="${i}">${TY[p.t].e}${QL[p.q].i}<small>魔法披薩：${TY[p.t].f}</small></button>`).join(''):'<small>沒有魔法披薩了（出征前到「🍕 披薩店」製作）</small>';
+s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>magic(+b.dataset.p))}
+function unitEl(u){const e=document.createElement('div');e.className='un';e.innerHTML=`<span class="hp ${u.side==='r'?'r':''}"><i></i></span><span>${u.sp}</span>`;e.style.bottom=u.by+'px';if(u.boss)e.style.fontSize='2.3rem';$('fld').append(e);return e}
+function mkU(side,o){const u={side,ac:0,slow:0,by:8+Math.random()*34,...o,mhp:o.hp};u.el=unitEl(u);B.u.push(u);return u}
+function deploy(j){const c=B.dk[j],A=ARC[c.k],s=hs(c);if(B.over||B.pause||B.mana<A.cost||B.cd[c.id]>0)return;B.mana-=A.cost;B.cd[c.id]=A.cc;
+mkU('c',{x:8,hp:s.hp,atk:s.atk*(c.fx==='fire'?1.3:1),spd:A.spd*(c.fx==='thunder'?1.3:1),rng:A.rng,aci:A.ac*(c.fx==='thunder'?.75:1),splash:A.splash,heal:A.heal?(c.fx==='holy'?1.6:1):0,fx:c.fx,sp:c.sp+deco(c.id)});
+if(c.fx==='chef'){B.mana=Math.min(B.mx,B.mana+25);toast('👑 皇家廚師貓送上披薩，魔力 +25！')}tutEv('spawn')}
+function magic(i){const p=S.sup[i];if(!p||B.over||B.pause)return;if(B.pcd>0)return toast('魔法披薩冷卻中…');const m=p.m,cs=B.u.filter(u=>u.side==='c'&&u.hp>0),F=B.f;
+if(p.t==='t')B.mana=Math.min(B.mx,B.mana+40*m);
+if(p.t==='c'){F.drT=10;F.dr=Math.min(.7,.3*m)}
+if(p.t==='m'){F.mxT=10;F.mx=1+m}
+if(p.t==='s'){F.axT=8;F.ax=1+.4*m}
+if(p.t==='p')B.cd={};
+if(p.t==='f')cs.forEach(u=>u.hp=Math.min(u.mhp,u.hp+u.mhp*.4*m));
+B.pcd=p.t==='p'?0:3;S.sup.splice(i,1);save();supB();
+const g=document.createElement('div');g.className='mg';g.innerHTML=`<div>${TY[p.t].e}🍕✨<br>魔法披薩！<br><small>${TY[p.t].f}</small></div>`;$('fld').append(g);setTimeout(()=>g.remove(),1300);tutEv('pizza')}
+function mkEv(k){const e=document.createElement('button');e.className='ev';e.style.left=B.ev[k].x+'%';e.textContent=k==='chest'?'📦':'🔒😿';e.title=k==='chest'?'點我！':'讓勇士走到這裡';
+if(k==='chest')e.onclick=()=>{if(B.over||B.pause)return;S.coins+=50;B.bonus=1;e.remove();delete B.ev.chest;toast('📦 找到被偷走的食材箱！+50 🪙')};$('fld').append(e);B.ev[k].el=e}
+const dealt=(t,d)=>{t.hp-=d};
+function hit(u,t){let d=u.atk*(u.side==='c'&&B.f.axT>0?B.f.ax:1);if(t.armor)d*=t.armor;if(t.side==='c'&&B.f.drT>0)d*=1-B.f.dr;dealt(t,d);
+if(u.splash)B.u.filter(o=>o.side===t.side&&o!==t&&o.hp>0&&Math.abs(o.x-t.x)<8).forEach(o=>dealt(o,d*.6*(o.armor||1)));
+if(u.fx==='ice')t.slow=2;if(u.slowHit)t.slow=1.5}
+function tickB(){if(!B||B.over||B.pause||view!=='battle')return;const dt=.05,F=B.f,A=B.A;B.t+=dt;
+B.mana=Math.min(B.mx,B.mana+7*(F.mxT>0?F.mx:1)*dt);['mxT','axT','drT'].forEach(k=>F[k]=Math.max(0,F[k]-dt));B.pcd=Math.max(0,B.pcd-dt);for(const k in B.cd)B.cd[k]=Math.max(0,B.cd[k]-dt);
+const f=1+.16*B.i;B.spT-=dt;
+if(B.spT<=0){const k=A.pool[Math.floor(Math.random()*A.pool.length)],e=EN[k];mkU('r',{x:92,hp:e.hp*f,atk:e.atk*f,spd:e.spd,rng:e.rng,aci:e.ac,armor:e.armor,slowHit:e.slowHit,sp:e.sp});B.spT=A.gap*(.8+Math.random()*.4)}
+if(!B.boss&&B.rb.hp<=B.rb.mhp*.5){B.boss=1;const e=EN.k,bf=1+.35*B.i;mkU('r',{x:92,hp:e.hp*bf,atk:e.atk*f,spd:e.spd,rng:e.rng,aci:e.ac,boss:1,sumT:8,sp:ES('k')});toast('⚠️ '+A.boss+'出現了！')}
+if(A.bonus==='chest'&&!B.ev.chest&&B.t>12&&!B.bonus){B.ev.chest={x:50};mkEv('chest')}
+if(A.bonus==='cage'&&!B.ev.cage&&B.t>8&&!B.bonus){B.ev.cage={x:58};mkEv('cage')}
+const cats=B.u.filter(u=>u.side==='c'&&u.hp>0),rats=B.u.filter(u=>u.side==='r'&&u.hp>0);
+if(B.ev.cage&&cats.some(c=>Math.abs(c.x-B.ev.cage.x)<=5)){B.ev.cage.el.remove();const x=B.ev.cage.x;delete B.ev.cage;B.bonus=1;mkU('c',{x,hp:220,atk:20,spd:5,rng:3,aci:1,sp:'😺🎀'});toast('🎀 成功救出被困的貓咪，牠加入戰鬥！')}
+B.u.forEach(u=>{if(u.hp<=0)return;u.ac-=dt;u.slow-=dt;const foes=u.side==='c'?rats:cats,dir=u.side==='c'?1:-1;let t=null,bd=1e9;
+foes.forEach(o=>{if(o.hp<=0)return;const d=Math.abs(o.x-u.x);if(d<bd){bd=d;t=o}});
+const bs=u.side==='c'?B.rb:B.cb,bdist=Math.abs((u.side==='c'?96:4)-u.x)-2;let acted=false;
+if(u.heal){const al=cats.filter(a=>a.hp>0&&a.hp<a.mhp&&Math.abs(a.x-u.x)<=u.rng).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0];
+if(al){acted=true;if(u.ac<=0){u.ac=u.aci;al.hp=Math.min(al.mhp,al.hp+al.mhp*.15*u.heal)}}else if(t&&bd<=u.rng)acted=true}
+else if(t&&bd<=u.rng){acted=true;if(u.ac<=0){u.ac=u.aci;hit(u,t)}}
+else if(bdist<=u.rng){acted=true;if(u.ac<=0){u.ac=u.aci;bs.hp-=u.atk*(u.side==='c'&&F.axT>0?F.ax:1)*(u.side==='r'&&F.drT>0?1-F.dr/2:1)}}
+if(!acted)u.x+=dir*u.spd*(u.slow>0?.5:1)*dt;u.x=Math.max(3,Math.min(97,u.x));
+if(u.boss){u.sumT-=dt;if(u.sumT<=0){u.sumT=10;const e=EN.m;for(let n=0;n<2;n++)mkU('r',{x:u.x+n*2,hp:e.hp*f,atk:e.atk*f,spd:e.spd,rng:e.rng,aci:e.ac,sp:e.sp})}}});
+B.u=B.u.filter(u=>{if(u.hp<=0){u.el.remove();return false}u.el.style.left=u.x+'%';u.el.firstChild.firstChild.style.width=Math.max(0,u.hp/u.mhp*100)+'%';return true});
+hudB();if(B.rb.hp<=0||B.cb.hp<=0)finB()}
+function hudB(){$('cbh').style.width=Math.max(0,B.cb.hp/B.cb.mhp*100)+'%';$('rbh').style.width=Math.max(0,B.rb.hp/B.rb.mhp*100)+'%';$('mv').textContent=Math.floor(B.mana);$('mb').style.width=B.mana/B.mx*100+'%';
+B.dk.forEach((c,j)=>{const b=$('cd'+j),cd=B.cd[c.id]>0,cs=ARC[c.k].cost;b.disabled=B.mana<cs||cd;$('ct'+j).textContent=cd?'冷卻 '+Math.ceil(B.cd[c.id])+'s':cs+'💧'});
+document.querySelectorAll('#sup button').forEach(b=>b.disabled=B.pcd>0)}
+function finB(){const A=B.A;let m='';
+if(B.rb.hp<=0){B.over=1;S.up+=A.r;S.coins+=Math.round(A.r/3);m='🎉 勝利！獲得 '+A.r+' 🔧 和 '+Math.round(A.r/3)+' 🪙。';
+if(B.i===S.clear&&A.rw&&!S.cats[A.rw]){S.cats[A.rw]=1;m+=' 🎁 新勇士「'+C(A.rw).n+'」加入！'}
+if(B.bonus){S.up+=50;m+=' ⭐額外任務完成 +50 🔧';if(A.bonusRw&&!S.cats[A.bonusRw]){S.cats[A.bonusRw]=1;m+=' 🎁 新勇士「'+C(A.bonusRw).n+'」加入！'}}
+const was=S.clear;S.clear=Math.max(S.clear,B.i+1);if(S.clear>was&&(S.clear===1||S.clear===2))m+=S.clear===1?' 🔓 解鎖「勇士」頁！':' 🔓 解鎖「召喚」頁！'}
+else{B.over=2;m='💥 貓咪基地被摧毀了…'}B.msg=m;save();hud();endB()}
+function endB(){const p=$('pad');toast(B.msg);
+if(B.over===1)p.innerHTML=`<div class="hint" style="width:100%">${B.msg}</div><button id="e1">🗺️ 回到地圖</button><button id="e2" class="ghost">🍕 去披薩店</button>`;
+else p.innerHTML=`<div class="hint" style="width:100%">${B.msg}</div><button id="rv" ${(S.coins<100||B.rv)?'disabled':''}>💫 復活（100 🪙${B.rv?'・已用過':''}）</button><button id="e3">🔁 再試一次</button><button id="e1" class="ghost">回地圖</button>`;
+const x=$('e1');if(x)x.onclick=()=>{B=null;go('home')};const y=$('e2');if(y)y.onclick=()=>{B=null;go('shop')};const z=$('e3');if(z)z.onclick=()=>{B=null;intro()};
+const r=$('rv');if(r)r.onclick=()=>{S.coins-=100;B.rv=1;B.cb.hp=B.cb.mhp*.6;B.over=0;hud();padB();toast('💫 基地修復了，繼續戰鬥！')}}
+setInterval(tickB,50);
+/* ===== 手指教學 ===== */
+const TUT=[['.bar-mana','這是 💧魔力，會慢慢恢復。召喚勇士要花魔力。'],['#cards button','點這張卡，召喚你的貓咪勇士！','spawn'],['#rbase','勇士會自己向右走、打倒鼠兵，摧毀鼠鼠城堡就贏了！'],['#sup button','這是魔法披薩！點一下就能幫勇士一把，看看效果吧。','pizza']];
+let tu=-1;
+function tutEnd(){['fg','fh'].forEach(k=>{const o=$(k);if(o)o.remove()});tu=-1;S.tut=1;save();if(B)B.pause=0}
+function tutShow(i){['fg','fh'].forEach(k=>{const o=$(k);if(o)o.remove()});tu=i;if(i>=TUT.length||!B)return tutEnd();
+const [sel,tx,ev]=TUT[i];if(i===3&&!S.sup.length){S.sup.push({t:'t',q:3,m:1.5});supB();hudB()}
+const el=document.querySelector(sel);if(!el)return tutShow(i+1);B.pause=ev?0:1;el.scrollIntoView({block:'center'});
+const r=el.getBoundingClientRect(),h=document.createElement('div');h.id='fh';h.textContent='👆';h.style.cssText=`position:fixed;left:${r.left+r.width/2-14}px;top:${r.bottom-8}px;font-size:2rem;z-index:30;pointer-events:none;animation:pp 1s infinite`;document.body.append(h);
+const d=document.createElement('div');d.id='fg';d.style.cssText='position:fixed;left:50%;top:8px;translate:-50% 0;z-index:31;width:min(340px,94vw)';
+d.innerHTML=`<div class="hint" style="border:2px solid #3a2418;margin:0">${tx}<div class="pad" style="justify-content:flex-end;margin:6px 0 0">${ev?'':'<button id="tn">知道了</button>'}<button id="ts" class="ghost" style="color:#3a2418">略過教學 ⏭</button></div></div>`;document.body.append(d);
+if(!ev)$('tn').onclick=()=>tutShow(i+1);$('ts').onclick=tutEnd}
+const tutEv=e=>{if(tu>=0&&TUT[tu][2]===e)tutShow(tu+1)};
+/* ===== 披薩店 ===== */
+const STN=[...TK.map((k,i)=>({k,x:8+i*16,y:62})),{k:'drink',x:22,y:86},{k:'oven',x:50,y:86},{k:'trash',x:78,y:86}];
+const AN=['🐶','🐰','🐻','🦊','🐼','🐹','🐸','🦉','🐯','🐧','🦝','🐱'];
+const items=()=>[...STN.map(s=>({t:'st',k:s.k,x:s.x,y:s.y,x0:s.x,y0:s.y})),...cust.map(c=>({t:'cu',c,x:14+c.s*24,y:42,x0:14+c.s*24,y0:12}))];
+function storeP(){
+$('panel').innerHTML=`<div class="hint">走到盤子前會自動拿起披薩；走到客人面前，如果手上的披薩就是他要的，會自動遞出。走到 🔥烤箱或 🥤飲料機會開始製作，焦掉的走到 🗑️ 會自動丟掉。</div><div id="floor"><div class="counter">櫃檯（客人在這裡等）</div><div id="cus"></div>`+
+STN.map(s=>{const t=TY[s.k],ic=t?t.e:{drink:'🥤',oven:'🔥',trash:'🗑️'}[s.k],lb=t?t.s+'×':{drink:'飲料機',oven:'烤箱',trash:'廚餘桶'}[s.k];return `<div class="st" style="left:${s.x}%;top:${s.y}%"><b>${ic}</b><small>${lb}<span id="n_${s.k}"></span></small></div>`}).join('')+
+`<span class="keep" id="keep"></span></div><div class="pad"><button data-k="ArrowLeft">◀</button><button data-k="ArrowUp">▲</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div><h3>📋 店長記事本 <small>（點訂單，店長會自動走過去）</small></h3><div id="nb"></div>
+<h3>🔧 小店升級（小店金）</h3>`+[['oven','🔥 烤箱','烤披薩「剛剛好」變長',60],['dm','🥤 飲料機','調飲料「剛剛好」變長',50]].map(u=>{const L=S[u[0]],cs=u[3]*2**L;return `<div class="row"><span>${u[1]} Lv${L}<br><small>${u[2]}</small></span><button data-u="${u[0]}" data-c="${cs}" ${(L>=5||S.coins<cs)?'disabled':''}>${L>=5?'滿級':cs+' 🪙'}</button></div>`}).join('');
+const f=$('floor');lastNb='';
+f.onpointerdown=e=>{const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+const n=items().map(o=>({o,d:Math.hypot(x-o.x0,y-o.y0)})).sort((a,b)=>a.d-b.d)[0];tg=n&&n.d<11?{x:n.o.x,y:n.o.y,a:1}:{x,y}};
+$('panel').querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=1};['pointerup','pointerleave','pointercancel'].forEach(v=>b['on'+v]=()=>{keys[k]=0})});
+$('panel').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.coins-=+b.dataset.c;S[b.dataset.u]++;save();hud();storeP()});
+touch=null;$('nb').onpointerdown=e=>{const r=e.target.closest('[data-c]');if(r)goto(+r.dataset.c)}}
+function goto(id){const c=cust.find(x=>x.id===id);if(!c)return;const w=c.want.find(x=>!x.done);if(!w)return;
+if(carry){if(!carry.waste&&c.want.some(x=>!x.done&&x.t===carry.t))return tg={x:14+c.s*24,y:42,a:1};return toast('先把手上的東西送出或丟掉')}
+const k=w.t==='d'?'drink':S.shelf[w.t].length?w.t:'oven',s=STN.find(x=>x.k===k);tg={x:s.x,y:s.y,a:1}}
+function auto(o){
+if(o.t==='cu'){if(carry)give(o.c);return}
+if(o.k==='oven'){if(!carry)oven();return}
+if(o.k==='drink'){if(!carry)drinkM();return}
+if(o.k==='trash'){if(carry){carry=null;toast('🗑️ 丟掉了')}return}
+if(!carry){const p=S.shelf[o.k].shift();if(p){carry=p;save()}else toast('這個盤子是空的，去烤箱做一個吧')}}
+function give(c){if(!carry)return toast('先去拿披薩或調飲料');if(carry.waste)return toast('這個不能給客人，丟進 🗑️');
+const w=c.want.find(x=>!x.done&&x.t===carry.t);if(!w)return toast('客人要的是'+c.want.filter(x=>!x.done).map(x=>I(x.t).n).join('、')+'，不是'+I(carry.t).n);
+w.done=1;const g=Math.round((carry.t==='d'?10:20)*carry.m*(1+.2*S.shop)*(1+Math.max(0,c.end-Date.now())/c.pt*.5));c.tot+=g;S.coins+=g;carry=null;
+if(c.want.every(x=>x.done)){let b=0;if(c.want.length>1){b=Math.round(c.tot*.3);S.coins+=b}cust=cust.filter(x=>x!==c);toast(c.e+' 😍 完成！+'+(c.tot+b)+' 🪙'+(b?'（套餐獎金 +'+b+'）':''))}else toast('+'+g+' 🪙　還差：'+c.want.filter(x=>!x.done).map(x=>I(x.t).n).join('、'));
+save();hud()}
+function loop(){const f=$('floor');if(!f||view!=='shop')return;const now=Date.now();
+if($('mk')){cust.forEach(c=>c.end+=60);return}
+let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+if(dx||dy)tg=null;else if(tg){const ex=tg.x-kx,ey=tg.y-ky,d=Math.hypot(ex,ey);if(d<2.5){tg=null}else{dx=ex/d;dy=ey/d}}
+kx=Math.max(5,Math.min(95,kx+dx*1.8));ky=Math.max(40,Math.min(94,ky+dy*1.8));
+const k=$('keep');k.style.left=kx+'%';k.style.top=ky+'%';k.innerHTML='👨‍🍳'+(carry?`<span class="cr">${carry.waste?'⚫廢棄':I(carry.t).e+QL[carry.q].i}</span>`:'');
+const nr=new Set(),its=items();its.forEach(o=>{const key=o.t==='cu'?'c'+o.c.id:o.k;if(Math.hypot(kx-o.x,ky-o.y)<8)nr.add(key)});
+if(touch)its.forEach(o=>{const key=o.t==='cu'?'c'+o.c.id:o.k;if(nr.has(key)&&!touch.has(key))auto(o)});touch=nr;
+if(now>nextC&&cust.length<5){const u=[0,1,2,3,4].filter(i=>!cust.some(c=>c.s===i)),pt=(40+3*S.shop)*1000,want=[{t:TK[Math.floor(Math.random()*6)]}];if(Math.random()<.4)want.push({t:'d'});
+cust.push({id:++cid,s:u[Math.floor(Math.random()*u.length)],e:AN[Math.floor(Math.random()*AN.length)],want,tot:0,pt,end:now+pt});nextC=now+4500+Math.random()*4000}
+cust=cust.filter(c=>{if(now>c.end){toast(c.e+' 等太久，氣呼呼地走了…');return false}return true});
+$('cus').innerHTML=cust.map(c=>{const pc=Math.max(0,(c.end-now)/c.pt*100);return `<div class="cu" style="left:${3+c.s*24}%"><span class="bub">${c.want.map(w=>(w.done?'✔':'')+I(w.t).e).join('')}${c.want.length>1?'套餐':I(c.want[0].t).s}</span>${c.e}<div class="meter"><i style="width:${pc}%;background:${pc<30?'var(--red)':'var(--green)'}"></i></div></div>`}).join('');
+const nb=cust.map(c=>`<div class="row" data-c="${c.id}"><span>${c.e} ${c.want.map(w=>(w.done?'✔':'')+I(w.t).e+I(w.t).s).join(' ＋ ')}${c.want.length>1?'（套餐）':''}</span><small>${Math.ceil((c.end-now)/1000)}s</small></div>`).join('')||'<small>等待客人上門…</small>';
+if(nb!==lastNb){lastNb=nb;$('nb').innerHTML=nb}
+TK.forEach(t=>{const n=S.shelf[t].length;$('n_'+t).textContent=n+(n?QL[S.shelf[t][0].q].i:'')})}
+addEventListener('keydown',e=>{if(view!=='shop'||$('mk'))return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s'].includes(k)){e.preventDefault();keys[k]=1}});
+addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=0});
+setInterval(loop,60);
+function timer(o,g){const a=.40-.02*g.L,b=.58+.02*g.L,c=b+.18,t0=Date.now(),pc=v=>(v*100).toFixed(1)+'%';
+o.innerHTML=`<div class="box"><h3>${g.title}</h3><div class="oven">${g.icon}</div><div class="track" style="background:linear-gradient(90deg,#f2d36b 0 ${pc(a)},#7bc47f ${pc(a)} ${pc(b)},#f0a04b ${pc(b)} ${pc(c)},#444 ${pc(c)} 100%)"><i id="mkr"></i></div><h3 id="lb"></h3><small>綠色＝剛剛好（效果最強）。太早或太晚效果較差，最後一段會壞掉！</small><div class="pad" style="justify-content:center"><button id="out">${g.btn}</button></div></div>`;
+const st=p=>p<a?1:p<b?3:p<c?2:0;let done=0;
+const iv=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/g.T);$('mkr').style.left=`calc(${p*100}% - 3px)`;$('lb').textContent=g.tx[st(p)];if(p>=1)fin()},70);
+function fin(){if(done)return;done=1;clearInterval(iv);g.cb(st(Math.min(1,(Date.now()-t0)/g.T)))}
+$('out').onclick=fin}
+function drinkM(){const o=ov();
+timer(o,{title:'🥤 調飲料',icon:'🥤',T:3000,L:S.dm,btn:'🛑 停止',tx:{1:'🟡 還沒滿',3:'🟢 剛剛好！',2:'🟠 快溢出了！',0:'⚫ 溢出來了'},cb:q=>{o.remove();if(!q){carry={waste:1};toast('⚫ 溢出來了！把杯子丟進 🗑️')}else{carry={t:'d',q,m:QL[q].m};toast(QL[q].i+' 飲料完成！')}}})}
+function oven(){let main=null,ex=[0,0];const o=ov(),cost=()=>0;
+function r1(){o.innerHTML=`<div class="box"><h3>🔥 ① 選食材</h3><div><small>主料決定魔法披薩的效果（必選一種）</small></div>`+
+TK.map(k=>`<button class="opt ${main===k?'on':''}" data-m="${k}">${TY[k].e}<small>${TY[k].s}</small><small>${TY[k].f}</small></button>`).join('')+
+`<div style="margin-top:8px"><small>加料：效果 +25%（免費）</small></div>`+['🍅 番茄','🧄 大蒜'].map((n,i)=>`<button class="opt ${ex[i]?'on':''}" data-x="${i}" style="font-size:1rem">${n}</button>`).join('')+
+`<div class="pad" style="justify-content:center"><button id="go2" ${!main?'disabled':''}>放進烤箱（免費）</button><button id="cx" class="ghost">取消</button></div>${main?'':'<small>請先選一種主料</small>'}</div>`;
+o.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{main=b.dataset.m;r1()});
+o.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ex[+b.dataset.x]^=1;r1()});
+$('cx').onclick=()=>o.remove();
+$('go2').onclick=()=>{save();
+timer(o,{title:TY[main].e+' ② 看火候',icon:'🔥',T:8000,L:S.oven,btn:'🧤 取出',tx:{1:'🟡 還沒好',3:'🟢 剛剛好！',2:'🟠 快烤焦了！',0:'⚫ 焦掉了'},cb:q=>{o.remove();
+if(!q){carry={waste:1};return toast('⚫ 焦掉了！把它丟進 🗑️')}
+const it={t:main,q,m:QL[q].m*(1+.25*(ex[0]+ex[1]))};
+if(S.shelf[main].length<6){S.shelf[main].push(it);S.shelf[main].sort((x,y)=>y.m-x.m);toast(QL[q].i+' '+QL[q].n+TY[main].n+'放上盤子')}else{carry=it;toast('盤子滿了，你先拿著它')}save()}})}}
+r1()}
+/* ===== 勇士 ===== */
+function heroP(){const P=$('panel'),c=C(S.view)||CH[0],L=S.cats[c.id]||0,A=ARC[c.k],fr=S.frag[c.id]||0,inq=S.sq.includes(c.id),need=Math.ceil(L/5),useF=fr>=need,cost=30*L,st=hs(c);
+P.innerHTML=`<h3>🐾 勇士圖鑑（${Object.keys(S.cats).length}/${CH.length}）</h3><div class="hint">點勇士看故事與技能。隊伍最多 5 隻：${S.sq.map(id=>C(id).sp).join(' ')}</div><div class="grid">`+
+CH.map(x=>S.cats[x.id]?`<button class="chip r${x.rar} ${S.sq.includes(x.id)?'on':''}" data-v="${x.id}" style="border-color:${x.id===S.view?'var(--ink)':''}">${x.sp+deco(x.id)}<small>${x.n}</small><small>${x.rar}・Lv${S.cats[x.id]}</small></button>`:`<div class="chip lockc"><b>？</b><small>${x.rar}・${x.src}</small></div>`).join('')+`</div>`+
+(L?`<div class="det"><b>${c.sp+deco(c.id)} ${c.n}</b>【${c.rar}】Lv${L}・${A.r}<br><small>📖 ${c.story}</small><br><small>生命 ${st.hp}・攻擊 ${st.atk}・射程 ${A.rng}・速度 ${A.spd}・召喚 ${A.cost}💧・碎片 ${fr}</small><br>✨ ${A.d}${c.fx?'<br>🌟 專屬特色：'+({fire:'火焰，攻擊 +30%',ice:'冰雪，命中使敵人減速',thunder:'閃電，行動更快',holy:'神聖，治療 +60%',chef:'披薩，出場 +25 魔力'})[c.fx]:''}<br><small>每升 10 級外觀會改變（✨🌟👑）</small><div class="pad"><button id="sq">${inq?'移出隊伍':'加入隊伍'}</button><button id="tr" ${(L>=30||(!useF&&S.up<cost))?'disabled':''}>${L>=30?'滿級':useF?'訓練（'+need+' 碎片）':'訓練（'+cost+' 🔧）'}</button></div></div>`:'')+
+`<h3>💱 兌換</h3><div class="row"><span>50 🪙 小店金 → 100 🔧 升級金</span><button id="ex" ${S.coins<50?'disabled':''}>兌換</button></div><h3>🏠 貓咪基地升級（小店金）</h3><div class="row"><span>🏠 基地 Lv${S.shop}<br><small>基地更堅固、魔力上限更高；店裡客人更有耐心、付更多</small></span><button id="us" ${(S.shop>=5||S.coins<80*2**S.shop)?'disabled':''}>${S.shop>=5?'滿級':80*2**S.shop+' 🪙'}</button></div><div class="pad"><button id="rs" class="ghost">🔄 重玩（清除存檔）</button></div>`;
+P.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;heroP()});
+if(L){$('sq').onclick=()=>{if(inq){if(S.sq.length<2)return toast('至少要帶 1 隻勇士');S.sq=S.sq.filter(x=>x!==c.id)}else if(S.sq.length<5)S.sq.push(c.id);else return toast('最多帶 5 隻，請先移出一隻');save();heroP()};
+$('tr').onclick=()=>{if(useF)S.frag[c.id]-=need;else S.up-=cost;S.cats[c.id]++;save();hud();heroP()}}
+$('ex').onclick=()=>{S.coins-=50;S.up+=100;save();hud();heroP()};$('us').onclick=()=>{S.coins-=80*2**S.shop;S.shop++;save();hud();heroP()};
+$('rs').onclick=()=>{if($('rs').dataset.c){S=fresh();B=null;carry=null;cust=[];save();hud();view='home';help(0)}else{$('rs').dataset.c=1;$('rs').textContent='再按一次確認清除';setTimeout(()=>{if($('rs')){delete $('rs').dataset.c;$('rs').textContent='🔄 重玩（清除存檔）'}},3000)}}}
+/* ===== 召喚 ===== */
+function pull(){let r;if(S.pity>=29||Math.random()<.1){r='SSR';S.pity=0}else{S.pity++;r=Math.random()<1/3?'SR':'N'}
+const pool=CH.filter(c=>c.id[0]==='g'&&c.rar===r),ch=pool[Math.floor(Math.random()*pool.length)],dup=!!S.cats[ch.id];
+if(dup)S.frag[ch.id]=(S.frag[ch.id]||0)+1;else S.cats[ch.id]=1;return {ch,dup}}
+function gachaP(){const P=$('panel'),g=CH.filter(c=>c.id[0]==='g'),got=g.filter(c=>S.cats[c.id]).length;
+P.innerHTML=`<h3>🎁 勇士召喚</h3><div class="hint">單抽 80 🪙、十連抽 800 🪙（小店金）。機率：N 60%・SR 30%・SSR 10%。重複勇士變成碎片，可用來訓練。連續 29 抽沒出 SSR，第 30 抽必出！目前連續 ${S.pity} 抽。SSR 有 5 位專屬特色勇士。</div>
+<div class="pad"><button data-g="1" ${S.coins<80?'disabled':''}>🎁 單抽 80 🪙</button><button data-g="10" ${S.coins<800?'disabled':''}>🎁 十連抽 800 🪙</button></div><small>召喚勇士收集：${got}/${g.length}（也可以靠通關與任務取得勇士）</small><div class="grid" id="gr" style="margin-top:8px"></div>`;
+$('gr').innerHTML=lastG.map(x=>`<div class="chip r${x.ch.rar}">${x.ch.sp}<small>${x.ch.n}</small><small>${x.ch.rar}・${x.dup?'碎片+1':'NEW!'}</small></div>`).join('');
+P.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const n=+b.dataset.g,cs=n===1?80:800;if(S.coins<cs)return;S.coins-=cs;lastG=[];for(let i=0;i<n;i++)lastG.push(pull());save();hud();gachaP()})}
+hud();render();if(!S.intro)help(0);
+</script>
+</body>
+</html>
